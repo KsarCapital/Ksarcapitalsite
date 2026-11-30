@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 72" role="img" aria-labelledby="title">
+  <title id="title">Ksar Capital</title>
+  <rect x="2" y="4" width="64" height="64" rx="16" fill="#12345a" />
+  <path d="M18 18h8v17l15-17h11L35 35l18 19H42L26 36v18h-8z" fill="#fff" />
+  <path d="M49 19c-3-2-6-3-10-3-7 0-12 4-12 10 0 6 4 9 12 11 7 2 10 4 10 9 0 6-5 10-13 10-5 0-10-2-14-6" fill="none" stroke="#f0b84b" stroke-width="4" stroke-linecap="round" transform="translate(2 -1) scale(.8)" />
+  <text x="82" y="35" fill="#12345a" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" letter-spacing="1">KSAR CAPITAL</text>
+  <path d="M84 47h190" stroke="#f0b84b" stroke-width="2" stroke-linecap="round" />
+  <text x="84" y="62" fill="#526174" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="600" letter-spacing="2.2">TECHNOLOGY CONSULTING</text>
+</svg>

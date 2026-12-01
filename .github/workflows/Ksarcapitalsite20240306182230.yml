@@ -1,8 +1,6 @@
 name: Build and deploy .NET Core application to Web App Ksarcapitalsite20240306182230
 on:
-  push:
-    branches:
-    - master
+  workflow_dispatch:
 env:
   AZURE_WEBAPP_NAME: Ksarcapitalsite20240306182230
   AZURE_WEBAPP_PACKAGE_PATH: .\published

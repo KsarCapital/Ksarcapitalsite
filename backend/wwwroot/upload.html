@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ksar Capital - Upload Preview</title>
+    <style>
+      body { font-family: Verdana, Arial, sans-serif; margin: 0; padding: 1rem; }
+      .container { max-width: 800px; margin: 0 auto; }
+      .progress { width: 100%; background: #eee; height: 12px; border-radius: 6px; overflow: hidden; }
+      .progress > span { display: block; height: 100%; background: #2b6cb0; width: 0%; }
+      .preview { margin-top: 1rem; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Upload Preview (Backend)</h1>
+
+      <p>This page lets you upload an image directly to the backend without the Next.js frontend.</p>
+
+      <form id="uploadForm">
+        <label>Select an image:</label><br />
+        <input type="file" id="fileInput" accept="image/*" /><br /><br />
+        <button type="button" id="uploadBtn">Upload</button>
+      </form>
+
+      <div style="margin-top:1rem">
+        <div class="progress" id="progress"><span id="progressBar"></span></div>
+        <div id="status"></div>
+      </div>
+
+      <div class="preview" id="previewArea"></div>
+    </div>
+
+    <script>
+      const fileInput = document.getElementById('fileInput');
+      const uploadBtn = document.getElementById('uploadBtn');
+      const progressBar = document.getElementById('progressBar');
+      const status = document.getElementById('status');
+      const previewArea = document.getElementById('previewArea');
+
+      uploadBtn.addEventListener('click', () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) { status.textContent = 'Please select a file.'; return; }
+
+        const xhr = new XMLHttpRequest();
+        const fd = new FormData();
+        fd.append('file', file);
+
+        xhr.open('POST', '/upload/image', true);
+
+        xhr.upload.addEventListener('progress', (e) => {
+          if (e.lengthComputable) {
+            const pct = Math.round((e.loaded / e.total) * 100);
+            progressBar.style.width = pct + '%';
+          }
+        });
+
+        xhr.onreadystatechange = () => {
+          if (xhr.readyState === 4) {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              try {
+                const json = JSON.parse(xhr.responseText);
+                status.innerHTML = 'Upload successful. File URL: <a href="' + json.Url + '" target="_blank">' + json.Url + '</a>';
+                previewArea.innerHTML = '<img src="' + json.Url + '" alt="uploaded" style="max-width:100%;margin-top:1rem" />';
+              } catch (err) {
+                status.textContent = 'Upload succeeded but response invalid.';
+              }
+            } else {
+              status.textContent = 'Upload failed: ' + xhr.status + ' ' + xhr.statusText;
+            }
+          }
+        };
+
+        xhr.send(fd);
+      });
+    </script>
+  </body>
+</html>

@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Ksarcapitalsite.Controllers
+namespace KsarApi.Controllers
 {
     public partial class ReportController : Controller
     {
@@ -174,69 +174,57 @@ namespace Ksarcapitalsite.Controllers
                         break;
                     }
                     length = int.Parse(result.Substring(index, delimiterIndex - index));
-                    if ((length % 1) != 0)
-                    {
-                        break;
-                    }
                     index = delimiterIndex + 1;
+                    type = result.Substring(index, 1);
+                    index = index + 1;
                     delimiterIndex = result.IndexOf("|", index);
-                    if (delimiterIndex == -1)
-                    {
-                        break;
-                    }
-                    type = result.Substring(index, delimiterIndex - index);
-                    index = delimiterIndex + 1;
-                    delimiterIndex = result.IndexOf("|", index);
-                    if (delimiterIndex == -1)
-                    {
-                        break;
-                    }
                     id = result.Substring(index, delimiterIndex - index);
                     index = delimiterIndex + 1;
-                    if ((index + length) >= result.Length)
-                    {
-                        break;
-                    }
                     content = result.Substring(index, length);
-                    index += length;
-                    if (result.Substring(index, 1) != "|")
-                    {
-                        break;
-                    }
-                    index++;
+                    index = index + length;
 
-                    content = content.Replace($"/{ReportServer}/", $"{proxyUrl}/{ReportServer}/", StringComparison.InvariantCultureIgnoreCase);
-                    if (content.Contains("./ReportViewer.aspx", StringComparison.InvariantCultureIgnoreCase))
+                    switch (type)
                     {
-                        content = content.Replace("./ReportViewer.aspx", $"{proxyUrl}/{ReportServer}/Pages/ReportViewer.aspx", StringComparison.InvariantCultureIgnoreCase);
+                        case "H":
+                        case "T":
+                            builder.Append(content);
+                            break;
+                        case "S":
+                            builder.Append(content);
+                            break;
+                        case "R":
+                            var h = String.Format("<iframe src=\"{0}\" style=\"width:100%;height:100%;border:none;\"/>", content);
+                            builder.Append(h);
+                            break;
+                        default:
+                            break;
                     }
-                    else
-                    {
-                        content = content.Replace("ReportViewer.aspx", $"{proxyUrl}/{ReportServer}/Pages/ReportViewer.aspx", StringComparison.InvariantCultureIgnoreCase);
-                    }
-
-                    builder.Append(String.Format("{0}|{1}|{2}|{3}|", content.Length, type, id, content));
                 }
 
-                result = builder.ToString();
+                response.ContentType = "text/html";
+
+                var script = Regex.Replace(builder.ToString(), @"(?<=src="")https?:\/\/([^""]+?)(?="")", m => m.Value);
+
+                await response.WriteAsync(script);
+                return;
             }
-            else
+
+            // Non-Ajax path: replace resource references so links point back through the proxy
+            result = Regex.Replace(result, "(href=\\\")([^\\\"]+)(\\\")", m =>
             {
-                result = result.Replace($"/{ReportServer}/", $"{proxyUrl}/{ReportServer}/", StringComparison.InvariantCultureIgnoreCase);
+                var link = m.Groups[2].Value;
+                if (link.StartsWith("http", StringComparison.InvariantCultureIgnoreCase)) return m.Value;
+                return $"href=\"{proxyUrl}{link}\"";
+            }, RegexOptions.IgnoreCase);
 
-                if (result.Contains("./ReportViewer.aspx", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    result = result.Replace("./ReportViewer.aspx", $"{proxyUrl}/{ReportServer}/Pages/ReportViewer.aspx", StringComparison.InvariantCultureIgnoreCase);
-                }
-                else
-                {
-                    result = result.Replace("ReportViewer.aspx", $"{proxyUrl}/{ReportServer}/Pages/ReportViewer.aspx", StringComparison.InvariantCultureIgnoreCase);
-                }
-            }
+            result = Regex.Replace(result, "(src=\\\")([^\\\"]+)(\\\")", m =>
+            {
+                var link = m.Groups[2].Value;
+                if (link.StartsWith("http", StringComparison.InvariantCultureIgnoreCase)) return m.Value;
+                return $"src=\"{proxyUrl}{link}\"";
+            }, RegexOptions.IgnoreCase);
 
-            response.Headers.Remove("Content-Length");
-            response.Headers.Append("Content-Length", new string[] { System.Text.Encoding.UTF8.GetByteCount(result).ToString() });
-
+            response.ContentType = responseMessage.Content.Headers.ContentType?.MediaType ?? "text/html";
             await response.WriteAsync(result);
         }
     }

@@ -3,6 +3,7 @@ const apiUrl = process.env.API_URL || 'http://localhost:5080'
 
 const nextConfig = {
   reactStrictMode: true,
+  output: 'standalone',
   async redirects() {
     return [
       {
